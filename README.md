@@ -9,8 +9,10 @@ Projet de robot VAG (Vehicle Autonome Guidé) avec interface web, contrôlable v
 - 🎮 Contrôle manuel (joystick + clavier)
 - 📊 Télémétrie en temps réel (distance)
 - 🔐 Connexion avec mot de passe
-- 📱 Interface responsive (mobile & desktop)
+- 📱 Interface Desktop 
 - 🔄 Reconnexion automatique Arduino
+- 📶 Hotspot WiFi intégré (pour accéder au site sans internet)
+- 🔧 Services systemd pour démarrage automatique
 
 ## Prérequis
 
@@ -27,6 +29,9 @@ Projet de robot VAG (Vehicle Autonome Guidé) avec interface web, contrôlable v
 - Arduino IDE
 - Node.js (v16+) sur Raspberry Pi
 - npm
+- nginx
+- hostapd
+- dnsmasq
 
 ## Structure du projet
 
@@ -45,8 +50,7 @@ ITEC/
 ├── public/
 │   └── img/                   # Images
 ├── index.html
-├── package.json
-└── README_ARDUINO.md          # Guide Arduino détaillé
+└── package.json
 ```
 
 ## Installation & Configuration
@@ -95,30 +99,146 @@ npm run build
 npm run preview -- --port 5173 --host 0.0.0.0
 ```
 
-## Configuration nginx (pour production)
+## Configuration nginx + Hotspot WiFi (production)
 
-Pour utiliser nginx avec un hotspot wifi (dnsmasq), servez le dossier `dist/` :
-
-Exemple de configuration nginx (`/etc/nginx/sites-available/vag`) :
-```nginx
-server {
-    listen 80;
-    server_name _;
-
-    root /home/pi/ITEC/dist;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}
+### 1. Installer les paquets nécessaires
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y hostapd dnsmasq nginx iptables
 ```
 
-Active la configuration :
+### 2. Configurer l'IP statique (systemd)
+Créer un service systemd pour assigner l'IP statique `192.168.4.1` à `wlan0` :
+
 ```bash
-sudo ln -s /etc/nginx/sites-available/vag /etc/nginx/sites-enabled/
-sudo nginx -t
+sudo nano /etc/systemd/system/hotspot-ip.service
+```
+
+Contenu :
+```ini
+[Unit]
+Description=Assigne IP statique à wlan0 pour le hotspot
+After=network.target hostapd.service
+
+[Service]
+Type=oneshot
+ExecStart=/sbin/ip addr add 192.168.4.1/24 dev wlan0
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Activer le service :
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable hotspot-ip.service
+sudo systemctl start hotspot-ip.service
+```
+
+### 3. Configurer hostapd (point d'accès WiFi)
+```bash
+sudo nano /etc/hostapd/hostapd.conf
+```
+
+Contenu :
+```ini
+interface=wlan0
+driver=nl80211
+ssid=VAG-I2D
+hw_mode=g
+channel=6
+country_code=FR
+macaddr_acl=0
+auth_algs=1
+ignore_broadcast_ssid=0
+```
+
+Indiquer le chemin du fichier à hostapd :
+```bash
+sudo nano /etc/default/hostapd
+```
+Décommenter et modifier :
+```
+DAEMON_CONF="/etc/hostapd/hostapd.conf"
+```
+
+### 4. Configurer dnsmasq (DHCP + DNS)
+```bash
+sudo mv /etc/dnsmasq.conf /etc/dnsmasq.conf.bak
+sudo nano /etc/dnsmasq.conf
+```
+
+Contenu :
+```ini
+interface=wlan0
+dhcp-range=192.168.4.2,192.168.4.20,255.255.255.0,24h
+address=/#/192.168.4.1
+```
+
+### 5. Configurer nginx
+Builder le projet et copier les fichiers dans `/var/www/html` :
+```bash
+npm run build
+sudo rm -rf /var/www/html/*
+sudo cp -r dist/* /var/www/html/
+sudo chown -R www-data:www-data /var/www/html/
+```
+
+Configurer nginx :
+```bash
+sudo nano /etc/nginx/sites-available/default
+```
+
+Modifier la ligne `root` :
+```nginx
+root /var/www/html;
+```
+
+Redémarrer nginx :
+```bash
 sudo systemctl restart nginx
+```
+
+### 6. Service systemd pour le backend
+Créer un service pour que le backend démarre automatiquement :
+
+```bash
+sudo nano /etc/systemd/system/itec-backend.service
+```
+
+Contenu (adapte les chemins selon ta configuration) :
+```ini
+[Unit]
+Description=Backend ITEC
+After=network.target
+
+[Service]
+Type=simple
+User=rom1
+WorkingDirectory=/home/rom1/Desktop/ITEC/backend
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Activer le service :
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable itec-backend.service
+sudo systemctl start itec-backend.service
+```
+
+### 7. Activer et démarrer tous les services
+```bash
+sudo systemctl unmask hostapd
+sudo systemctl enable hostapd
+sudo systemctl enable dnsmasq
+sudo systemctl enable nginx
+sudo reboot
 ```
 
 ## Notes
@@ -126,6 +246,7 @@ sudo systemctl restart nginx
 - Le mot de passe par défaut est : `itec`
 - Pour modifier le mot de passe, édite la variable `expected` dans `src/App.jsx`
 - Voir `README_ARDUINO.md` pour le guide de câblage Arduino ↔ Raspberry Pi
+- Pour mettre à jour le site, rebuild le projet et recopier dans `/var/www/html`
 
 ## Auteurs
 
