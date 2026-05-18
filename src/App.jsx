@@ -40,7 +40,6 @@ ChartJS.register(
 
 const expected = import.meta.env.VITE_APP_PASSWORD || 'itec'
 
-// Context pour les notifications
 const NotificationContext = createContext()
 
 function NotificationProvider({ children }) {
@@ -166,11 +165,11 @@ function Pannel() {
   const [visuelVideo, setVisuelVideo] = useState(false)
   const [running, setRunning] = useState(false)
   const [showStream, setShowStream] = useState(false)
-  const [mode, setMode] = useState('AUTO') // 'AUTO' ou 'MANUAL'
+  const [mode, setMode] = useState('AUTO')
   const [logs, setLogs] = useState([])
   const [telemetry, setTelemetry] = useState({
     distance: 0,
-    battery: 67 // Fixé à 67%
+    battery: 67
   })
   const addNotification = useContext(NotificationContext)
   const logEndRef = useRef(null)
@@ -181,11 +180,9 @@ function Pannel() {
     }
   }, [logs])
 
-  // WebSocket pour la communication avec l'Arduino
   const wsRef = useRef(null)
 
   useEffect(() => {
-    // Détermine l'URL du WebSocket (si on est sur le même appareil, localhost, sinon IP du Pi)
     const WS_URL = window.location.hostname === 'localhost' 
       ? 'ws://localhost:3002' 
       : `ws://${window.location.hostname}:3002`
@@ -220,7 +217,6 @@ function Pannel() {
     ws.onclose = () => {
       console.log('⚠️ Déconnecté du WebSocket')
       addNotification('Connexion Arduino perdue - Reconnexion...')
-      // Tentative de reconnexion après 3 secondes
       setTimeout(() => {
         window.location.reload()
       }, 3000)
@@ -235,7 +231,6 @@ function Pannel() {
     }
   }, [])
 
-  // Fonction pour envoyer des commandes à l'Arduino via WebSocket
   const sendCommandToArduino = (command) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({
@@ -295,7 +290,6 @@ function Pannel() {
     }
   }
 
-  // Contrôles au clavier (maintenir pour actionner)
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (mode !== 'MANUAL' || !running) return

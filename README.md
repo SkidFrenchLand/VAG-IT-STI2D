@@ -27,7 +27,7 @@ Projet de robot VAG (Vehicle Autonome Guidé) avec interface web, contrôlable v
 
 ### Logiciel
 - Arduino IDE
-- Node.js (v16+) sur Raspberry Pi
+- Node.js (v22+) sur Raspberry Pi
 - npm
 - nginx
 - hostapd
