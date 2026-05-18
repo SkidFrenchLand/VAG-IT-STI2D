@@ -1,0 +1,16 @@
+{
+  "name": "vag-backend",
+  "version": "1.0.0",
+  "description": "Backend pour communication Arduino ↔ Site Web (WebSocket)",
+  "type": "module",
+  "main": "websocket-server.js",
+  "scripts": {
+    "start": "node websocket-server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "serialport": "^12.0.0",
+    "ws": "^8.18.0"
+  }
+}
