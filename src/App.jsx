@@ -153,9 +153,9 @@ function Home() {
 function Presentation() {
   return (
     <PageWrapper>
-      <div>
+      <div style={{ textAlign: 'center', padding: '60px 20px' }}>
         <h2>Présentation VAG</h2>
-        <p>Contenu de présentation à compléter.</p>
+        <p style={{ fontSize: '1.2rem', color: '#9ca3af', marginTop: '20px' }}>Work in progress</p>
       </div>
     </PageWrapper>
   )
@@ -510,30 +510,11 @@ function Pannel() {
 }
 
 function Specs() {
-  const components = [
-    { name: 'ESP32 / Arduino', desc: 'Cerveau du VAG gérant les capteurs et moteurs.', icon: <Cpu size={24} /> },
-    { name: 'Capteurs TCRT5000', desc: 'Détection de ligne infrarouge haute précision.', icon: <Activity size={24} /> },
-    { name: 'Moteurs CC + Encodeurs', desc: 'Propulsion avec retour de vitesse en temps réel.', icon: <Zap size={24} /> },
-    { name: 'Batterie Li-Po', desc: 'Alimentation 11.1V pour une autonomie longue durée.', icon: <Zap size={24} /> }
-  ]
-
   return (
     <PageWrapper>
-      <div className="specs-page">
+      <div style={{ textAlign: 'center', padding: '60px 20px' }}>
         <h2><Cpu size={24} /> Fiches Techniques</h2>
-        <div className="specs-grid">
-          {components.map((c, i) => (
-            <motion.div 
-              key={i} 
-              className="card spec-card"
-              whileHover={{ scale: 1.02 }}
-            >
-              <div className="spec-icon">{c.icon}</div>
-              <h3>{c.name}</h3>
-              <p>{c.desc}</p>
-            </motion.div>
-          ))}
-        </div>
+        <p style={{ fontSize: '1.2rem', color: '#9ca3af', marginTop: '20px' }}>Work in progress</p>
       </div>
     </PageWrapper>
   )
