@@ -128,5 +128,10 @@ sudo systemctl restart nginx
 - Voir `README_ARDUINO.md` pour le guide de câblage Arduino ↔ Raspberry Pi
 
 ## Auteurs
-<a href="https://github.com/Julien48003">
-<a href="https://github.com/RoroTroBo">
+
+|[@Julien48003](https://github.com/Julien48003) |                                                                    
+| :----: |
+|<img src="https://github.com/Julien48003.png?size=115" width=115> | 
+|[@RoroTroBo](https://github.com/RoroTroBo) |                                                                    
+| :----: |
+|<img src="https://github.com/RoroTroBo.png?size=115" width=115> | 
