@@ -245,7 +245,6 @@ sudo reboot
 
 - Le mot de passe par défaut est : `itec`
 - Pour modifier le mot de passe, édite la variable `expected` dans `src/App.jsx`
-- Voir `README_ARDUINO.md` pour le guide de câblage Arduino ↔ Raspberry Pi
 - Pour mettre à jour le site, rebuild le projet et recopier dans `/var/www/html`
 
 ## Auteurs
