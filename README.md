@@ -75,6 +75,19 @@ cd ..
 npm install
 ```
 
+#### Jeton de pilotage (obligatoire)
+Le backend refuse de démarrer sans jeton. Crée le fichier `backend/.env` :
+```bash
+cd backend
+cp .env.example .env
+openssl rand -hex 16   # copie le résultat dans WS_TOKEN
+nano .env
+chmod 600 .env
+```
+Ce jeton est demandé à l'ouverture du pannel, puis gardé jusqu'à la fermeture de l'onglet.
+
+Par défaut, seules les pages servies par le Raspberry Pi lui-même peuvent se connecter. Pour autoriser d'autres adresses, renseigne `ALLOWED_ORIGINS` dans `backend/.env`.
+
 ## Utilisation
 
 ### Lancer le backend WebSocket
@@ -243,7 +256,7 @@ sudo reboot
 
 ## Notes
 
-- Le mot de passe par défaut est : `itec`
+- Le mot de passe par défaut est : `itec`. Il masque seulement l'interface : c'est le jeton `WS_TOKEN` qui protège le pilotage
 - Pour modifier le mot de passe, édite la variable `expected` dans `src/App.jsx`
 - Pour mettre à jour le site, rebuild le projet et recopier dans `/var/www/html`
 

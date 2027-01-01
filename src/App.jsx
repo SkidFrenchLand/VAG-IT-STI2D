@@ -160,7 +160,56 @@ function Presentation() {
   )
 }
 
+const WS_TOKEN_KEY = 'ws_token'
+const WS_CLOSE_UNAUTHORIZED = 4401
+
 function Pannel() {
+  const [token, setToken] = useState(() => sessionStorage.getItem(WS_TOKEN_KEY) || '')
+
+  const saveToken = (value) => {
+    sessionStorage.setItem(WS_TOKEN_KEY, value)
+    setToken(value)
+  }
+
+  const clearToken = () => {
+    sessionStorage.removeItem(WS_TOKEN_KEY)
+    setToken('')
+  }
+
+  if (!token) return <TokenForm onSubmit={saveToken} />
+  return <ControlPannel token={token} onUnauthorized={clearToken} />
+}
+
+function TokenForm({ onSubmit }) {
+  const [value, setValue] = useState('')
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    if (value.trim()) onSubmit(value.trim())
+  }
+
+  return (
+    <PageWrapper>
+      <div className="gate">
+        <h1>Entrer le jeton de pilotage</h1>
+        <form onSubmit={handleSubmit} className="form">
+          <input
+            type="password"
+            placeholder="Jeton (WS_TOKEN)"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="input"
+            autoComplete="off"
+            autoFocus
+          />
+          <button type="submit" className="button">Connecter</button>
+        </form>
+      </div>
+    </PageWrapper>
+  )
+}
+
+function ControlPannel({ token, onUnauthorized }) {
   const [ligne, setLigne] = useState('Ligne Noire ⚫️')
   const [visuelVideo, setVisuelVideo] = useState(false)
   const [running, setRunning] = useState(false)
@@ -191,13 +240,15 @@ function Pannel() {
     wsRef.current = ws
 
     ws.onopen = () => {
-      console.log('✅ Connecté au serveur WebSocket')
-      addNotification('Connexion Arduino établie')
+      ws.send(JSON.stringify({ type: 'auth', token }))
     }
 
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data)
-      if (data.type === 'arduino') {
+      if (data.type === 'auth_ok') {
+        console.log('✅ Connecté au serveur WebSocket')
+        addNotification('Connexion Arduino établie')
+      } else if (data.type === 'arduino') {
         console.log('📥 Arduino:', data.message)
         addLog(data.message)
       } else if (data.type === 'telemetry') {
@@ -214,7 +265,12 @@ function Pannel() {
       }
     }
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
+      if (event.code === WS_CLOSE_UNAUTHORIZED) {
+        addNotification('Jeton de pilotage refusé')
+        onUnauthorized()
+        return
+      }
       console.log('⚠️ Déconnecté du WebSocket')
       addNotification('Connexion Arduino perdue - Reconnexion...')
       setTimeout(() => {
@@ -622,7 +678,7 @@ export default function App() {
     <BrowserRouter>
       <NotificationProvider>
         <AnimatedRoutes 
-          onLogout={() => { localStorage.removeItem('authorized'); setAuthorized(false) }} 
+          onLogout={() => { localStorage.removeItem('authorized'); sessionStorage.removeItem(WS_TOKEN_KEY); setAuthorized(false) }} 
         />
       </NotificationProvider>
     </BrowserRouter>
